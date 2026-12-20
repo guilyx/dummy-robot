@@ -12,12 +12,12 @@ After reading this you should be able to explain every line of the teleop loop a
 
 ```mermaid
 flowchart LR
-  A[Grid as int**<br/>0 free · 1 wall · -1 robot · 2 exit] --> B[Random map<br/>generateMap]
-  B --> C[Place robot<br/>placeRobot]
-  C --> D[Teleop loop<br/>z q s d]
-  A --> E[Neighbours<br/>getChildren]
-  E --> F[Search<br/>BFS / A*: not written yet]
-  F --> G[Escape path<br/>shortestPath stub]
+  A["Grid as int**<br/>0 free · 1 wall · -1 robot · 2 exit"] --> B["Random map<br/>generateMap"]
+  B --> C["Place robot<br/>placeRobot"]
+  C --> D["Teleop loop<br/>keys z q s d"]
+  A --> E["Neighbours<br/>getChildren"]
+  E --> F["Search<br/>BFS or A*, not written yet"]
+  F --> G["Escape path<br/>shortestPath stub"]
 ```
 
 - **Grid as a graph.** Each cell is a node, the 4 neighbours are edges. Stored as an `int**` of rows: [`src/Map.c` L39-67](../src/Map.c#L39-L67).
@@ -95,6 +95,14 @@ On a 64-bit machine both are 8 bytes, so it happens to work. The idiom `malloc(N
 **A:** It uses `std::size_t`, which is C++ only, and it defines functions in a header, so two `.c` files including it would break the link.
 Nothing includes it and `CMakeLists.txt` never builds `MazeEscape.c`, so the compiler never sees it.
 CI that only builds what CMake lists can be green while half the code is dead.
+</details>
+
+<details>
+<summary><b>Q:</b> CI went red in 2026 with no code change: <code>implicit declaration of function 'printMap'</code>. Why?</summary>
+
+**A:** `Teleop.c` calls `printMap` but only includes `Teleop.h`, which does not declare it ([`src/Teleop.c` L85](../src/Teleop.c#L85)).
+Old compilers guessed `int printMap()` and warned. GCC 14 and recent clang make it an error, because a wrong guess silently breaks the call.
+Real fix: `#include "Map.h"` in `Teleop.c`. The CI workflow passes `-Wno-error=implicit-function-declaration` only to keep this docs PR code-free.
 </details>
 
 <details>

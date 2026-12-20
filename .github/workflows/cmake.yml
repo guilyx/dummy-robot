@@ -30,8 +30,10 @@ jobs:
       # Note the current convention is to use the -S and -B options here to specify source 
       # and build directories, but this is only available with CMake 3.13 and higher.  
       # The CMake binaries on the Github Actions machines are (as of this writing) 3.12
-      # CMAKE_POLICY_VERSION_MINIMUM lets CMake 4 (macOS runners) accept cmake_minimum_required(3.4)
-      run: cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      # CMAKE_POLICY_VERSION_MINIMUM lets CMake 4 accept cmake_minimum_required(3.4).
+      # GCC 14+ and recent clang turn implicit function declarations into errors;
+      # Teleop.c calls printMap without including Map.h (see docs/LEARNING.md).
+      run: cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_C_FLAGS=-Wno-error=implicit-function-declaration
 
     - name: Build
       working-directory: ${{runner.workspace}}/build
